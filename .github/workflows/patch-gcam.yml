@@ -22,7 +22,7 @@ on:
       icon_link:
         description: "App icon link - paste here (square PNG, 512px or more, transparent background is best). Empty = keep the original icon"
         required: false
-        default: ""
+        default: "https://github.com/almostdead3/gcam-inspect/releases/download/gcam_icon/gcam_icon.png"
       icon_background:
         description: "Icon background colour for a transparent logo (hex)"
         required: false
