@@ -6,7 +6,7 @@ on:
       apk_link:
         description: "GCam APK link - paste here (the ORIGINAL new GCam). Leave empty to use the release below"
         required: false
-        default: ""
+        default: "https://1-dontsharethislink.celsoazevedo.com/file/filesc/LMC8.4_R18F1.apk"
       apk_name:
         description: "Only if no link: GCam APK file name in the source release"
         required: false
@@ -682,21 +682,21 @@ jobs:
           fi
           $BT/zipalign -p -f 4 unsigned.apk aligned.apk
           $BT/apksigner sign --ks gcam.jks --ks-pass pass:android --key-pass pass:android \
-            --out GCam-patched.apk aligned.apk
-          $BT/apksigner verify GCam-patched.apk
-          ls -lh GCam-patched.apk
+            --out GCam.apk aligned.apk
+          $BT/apksigner verify GCam.apk
+          ls -lh GCam.apk
 
       # New tag every run: v1, v2, v3 ... (highest existing vN + 1)
       - name: Upload to a new release (v1, v2, v3 ...)
         run: |
           set -euo pipefail
-          test -s GCam-patched.apk
+          test -s GCam.apk
           LAST=$( { gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName'
                     gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --paginate --jq '.[].name'
                   } | grep -E '^v[0-9]+$' | sed 's/^v//' | sort -n | tail -1 || true )
           NEW="v$(( ${LAST:-0} + 1 ))"
           echo "New release tag: $NEW"
-          gh release create "$NEW" GCam-patched.apk --repo "$GITHUB_REPOSITORY" \
+          gh release create "$NEW" GCam.apk --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$NEW" --notes "Patched GCam ($NEW)" --draft
           gh release edit "$NEW" --repo "$GITHUB_REPOSITORY" --draft=false
           echo "Assets on release $NEW:"
@@ -707,4 +707,4 @@ jobs:
         with:
           name: GCam-patched
           if-no-files-found: warn
-          path: GCam-patched.apk
+          path: GCam.apk
